@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Welcome To Your Doom</title>
+  <style>
+    body {
+      background-color: #0d0d0d;
+      color: #33ff33;
+      font-family: "Courier New", Courier, monospace;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+    }
+    #terminal {
+      width: 100%;
+      max-width: 800px;
+      background-color: #141414;
+      border: 1px solid #33ff33;
+      border-radius: 8px;
+      padding: 24px;
+      box-shadow: 0 0 20px rgba(51, 255, 51, 0.15);
+    }
+    pre.ascii {
+      font-size: 13px;
+      line-height: 1.2;
+      overflow-x: auto;
+      color: #33ff33;
+      margin: 12px 0;
+    }
+    p.story {
+      font-size: 16px;
+      line-height: 1.5;
+      margin: 12px 0;
+      color: #e6ffe6;
+    }
+    .input-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      background-color: #0d0d0d;
+      color: #33ff33;
+      border: 1px solid #33ff33;
+      padding: 10px 14px;
+      font-family: inherit;
+      font-size: 16px;
+      border-radius: 4px;
+      flex: 1;
+      min-width: 200px;
+      outline: none;
+    }
+    button {
+      background-color: #33ff33;
+      color: #0d0d0d;
+      border: none;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-weight: bold;
+      font-size: 15px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #66ff66;
+    }
+    .restart-btn {
+      margin-top: 20px;
+      background-color: transparent;
+      color: #33ff33;
+      border: 1px solid #33ff33;
+    }
+    .restart-btn:hover {
+      background-color: #33ff33;
+      color: #0d0d0d;
+    }
+  </style>
+</head>
+<body>
+  <div id="terminal">
+    <div id="output"></div>
+    <div id="controls"></div>
+  </div>
+
+  <script>
+    const output = document.getElementById("output");
+    const controls = document.getElementById("controls");
+
+    const ART = {
+      intro: `              .o######0o.
+             0###########0.      .
+            o####" "######0.    (## m#o
+            ####(    ######0  ._ ##.##"nn
+            0####o   ###" ## (##o.######"
+    o00o.    0#####o,##. ,#"  "#######(
+  .0#####0.   0###########0     ########
+ .0#######0.   "0#########"  _.o###'"00"
+.0###########o._ ""################       _  .
+0####" "#########################0      .0#0n0
+#####.   ""#####################"    _  0#####
+0#####.     "###################._.o##o.#####"
+"0#####..##mn ""#############################
+  "0#######""_    ""##################"#####"
+     ""####m###m      ""############"   ####
+    .########"""         .########"     "##"
+    ####"##"###o        (0######"        ""
+    "##".###,##     .o#o ""####.
+         "##"      .0############.
+                 .n##RADIUS#######`,
+
+      cat: `                         ._
+                      .-'  \`-.
+                   .-'        \\
+                  ;    .-'\\\\    ;
+                  \`._.'    ;   |
+
+                           |   |
+                           ;   :
+                          ;   :
+                          ;   :
+                         /   /
+                        ;   :                   ,
+                        ;   |               .-"7|
+                      .-'"  :            .-' .' :
+                   .-'       \\\\         .'  .'   \`.
+                 .'           \`-. ""-.-'\`""    \`",\`-._..--"7
+                 ;    .          \`-.J \`-,    ;"\`.;|,_,    ;
+               _.'    |         \`"" \`. ."""--. o \\\\:.-. _.'
+            .""       :            ,--\`;   ,  \`--/}o,' ;
+            ;   .___.'        /     ,--.\`-. \`-..7_.-  /_
+             \\\\   :   \`..__.._;    .'__;    \`---..__.-'-.\`"-,
+             .'   \`--. |   \\\\_;    \\'   \`-._.-")     \\\\  \`-,
+             \`.   -.\`_):      \`.   \`-"""\`.   ;__.' ;/ ;   "
+               \`-.__7"  \`-..._.'\`7     -._;'  \`\`"-''
+                                 \`--.,__.'              fsc`,
+
+      fire: `                        (  .      )
+                    )           (              )
+                            .  '   .   '  .  '  .
+                    (    , )       (.   )  (   ',    )
+                    .' ) ( . )    ,  ( ,     )   ( .
+                ). , ( .   (  ) ( , ')  .' (  ,    )
+                (_,) . ), ) _) _,')  (, ) '. )  ,. (' )
+            jgs^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^`,
+
+      seaMonster: `                 .-._   _ _ _ _ _ _ _ _
+        .-''-.__.-'00  '-' ' ' ' ' ' ' ' '-.
+        '.___ '    .   .--_'-' '-' '-' _'-' '._
+         V: V 'vv-'   '_   '.       .'  _..' '.'.
+           '=.____.=_.--'   :_.__.__:_   '.   : :
+                   (((____.-'        '-.  /   : :
+         snd                         (((-'\\ .' /
+                                   _____..'  .'
+                                  '-._____.-'`,
+
+      eaten: `          ,--.     ,--.
+         (  O )   (  O )
+          \`--'  \\  \`--'
+                 \\   _
+           >-.   /   /| 
+              \`-.__.'`
+    };
+
+    function printText(text) {
+      const p = document.createElement("p");
+      p.className = "story";
+      p.textContent = text;
+      output.appendChild(p);
+    }
+
+    function printArt(art) {
+      const pre = document.createElement("pre");
+      pre.className = "ascii";
+      pre.textContent = art;
+      output.appendChild(pre);
+    }
+
+    function askInput(placeholder, callback) {
+      controls.innerHTML = "";
+      const row = document.createElement("div");
+      row.className = "input-row";
+
+      const input = document.createElement("input");
+      input.type = "text";
+      input.placeholder = placeholder;
+
+      const btn = document.createElement("button");
+      btn.textContent = "Submit";
+
+      const submit = () => {
+        const val = input.value.trim().toLowerCase();
+        if (!val) return;
+        printText("> " + input.value.trim());
+        controls.innerHTML = "";
+        callback(val);
+      };
+
+      btn.onclick = submit;
+      input.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submit();
+      });
+
+      row.appendChild(input);
+      row.appendChild(btn);
+      controls.appendChild(row);
+      input.focus();
+    }
+
+    function showRestart() {
+      controls.innerHTML = "";
+      const btn = document.createElement("button");
+      btn.className = "restart-btn";
+      btn.textContent = "Play Again";
+      btn.onclick = startGame;
+      controls.appendChild(btn);
+    }
+
+    function startGame() {
+      output.innerHTML = "";
+      printArt(ART.intro);
+      printText("Welcome to your doom.");
+      printText("Your mission is to save yo ass.");
+      printText("You are currently being chased by me  ⊂(◉‿◉)つ and can either go left or right. Choose your destiny :");
+
+      askInput("Type 'left' or 'right'...", (direction) => {
+        if (direction === "left") {
+          printText("Okay that was luck. But now you are faced with the great ocean.");
+          printText("Do you wait for a boat or swim?");
+
+          askInput("Type 'wait' or 'swim'...", (move) => {
+            if (move === "wait") {
+              printText("Sheh. Still alive. Alright soldier, last test. You waited for the boat, crossed the ocean and reached a ship 3 doors: Red, Yellow and Blue. Choose the right one, you live. Choose the wrong one and I can finally end you ^^");
+              printText("Make your choice:");
+
+              askInput("Type 'red', 'yellow', or 'blue'...", (door) => {
+                if (door === "blue") {
+                  printText("uhh my bad. I forgot thats where i store my cat when its mad at me. It kinda skins you alive when its that angry-");
+                  printArt(ART.cat);
+                } else if (door === "red") {
+                  printText("Woops. Rooms on fire. hahahaha-");
+                  printArt(ART.fire);
+                } else if (door === "yellow") {
+                  printText("Nooooo. You lived. (╥﹏╥)");
+                } else {
+                  printText("Bleh. Dead. Loser.");
+                }
+                showRestart();
+              });
+            } else {
+              printText("Patience was the key darling. My pet was too hungry to resist you");
+              printArt(ART.seaMonster);
+              showRestart();
+            }
+          });
+        } else {
+          printText("womp womp i ate you. Kinda salty");
+          printArt(ART.eaten);
+          showRestart();
+        }
+      });
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
